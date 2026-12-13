@@ -20,7 +20,6 @@ final class UpdatesPanel {
     private static final long CHECK_INTERVAL = 60 * 60 * 1000L;
     private final Activity activity;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final TextView updatesTab;
     private final TextView notificationsTab;
     private final Runnable poll = new Runnable() {
         @Override public void run() {
@@ -40,12 +39,10 @@ final class UpdatesPanel {
     private TextView detail;
     private TextView primary;
     private TextView secondary;
-    private boolean notifications;
 
     UpdatesPanel(Activity activity, LinearLayout toolbar) {
         this.activity = activity;
-        updatesTab = toolbarButton(toolbar, "Atualizações", () -> show(false));
-        notificationsTab = toolbarButton(toolbar, "Notificações", () -> show(true));
+        notificationsTab = toolbarButton(toolbar, "Notificações", this::show);
     }
 
     void resume() {
@@ -76,7 +73,7 @@ final class UpdatesPanel {
                 handler.post(() -> {
                     available = release;
                     nextCheck = SystemClock.elapsedRealtime() + CHECK_INTERVAL;
-                    finish(release == null ? "O Atlas está atualizado." : "Versão " + release.name + " disponível.");
+                    finish(release == null ? "Nenhuma notificação nova. O Atlas está atualizado." : "Versão " + release.name + " disponível.");
                 });
             } catch (Exception error) {
                 Log.w("AtlasUpdates", "Falha na consulta", error);
@@ -143,15 +140,14 @@ final class UpdatesPanel {
         render();
     }
 
-    private void show(boolean showNotifications) {
-        notifications = showNotifications;
+    private void show() {
         dialog = new Dialog(activity);
         LinearLayout panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
         int padding = AtlasStyle.dp(panel, 24);
         panel.setPadding(padding, padding, padding, padding);
-        panel.setBackground(AtlasStyle.glassPanel(panel, 24));
-        TextView title = AtlasStyle.text(panel, notifications ? "Notificações do Atlas" : "Atualizações do Atlas",
+        panel.setBackground(AtlasStyle.sheet(panel));
+        TextView title = AtlasStyle.text(panel, "Notificações",
                 24, AtlasStyle.WHITE, true);
         panel.addView(title);
         detail = AtlasStyle.text(panel, "", 17, AtlasStyle.WHITE, false);
@@ -159,10 +155,7 @@ final class UpdatesPanel {
         detail.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         panel.addView(detail);
         primary = panelButton(panel, "", () -> {
-            if (notifications) {
-                dialog.dismiss();
-                show(false);
-            } else if (available != null) {
+            if (available != null) {
                 install();
             } else {
                 check();
@@ -178,7 +171,7 @@ final class UpdatesPanel {
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawableResource(android.R.color.transparent);
-            window.setLayout(AtlasStyle.dp(panel, 480), -2);
+            window.setLayout(Math.round(activity.getResources().getDisplayMetrics().widthPixels * .56f), -2);
         }
         render();
         if (primary.getVisibility() == View.VISIBLE && !busy) primary.requestFocus();
@@ -188,20 +181,12 @@ final class UpdatesPanel {
     private void render() {
         if (activity.isDestroyed()) return;
         boolean hasUpdate = available != null;
-        updatesTab.setText(hasUpdate ? "Atualizações ↑" : "Atualizações");
         notificationsTab.setText(hasUpdate ? "Notificações · 1" : "Notificações");
         if (detail == null) return;
-        if (notifications) {
-            detail.setText(hasUpdate ? "Nova versão do Atlas disponível\n" + available.name
-                    : "Nenhuma notificação nova.");
-        } else {
-            detail.setText(status);
-        }
-        primary.setText(notifications ? "Abrir atualizações"
-                : hasUpdate ? "Baixar e instalar" : "Verificar agora");
-        primary.setVisibility(notifications && !hasUpdate ? View.GONE : View.VISIBLE);
+        detail.setText(status);
+        primary.setText(hasUpdate ? "Baixar e instalar" : "Verificar atualizações");
         primary.setEnabled(!busy);
-        secondary.setVisibility(!notifications && hasUpdate ? View.VISIBLE : View.GONE);
+        secondary.setVisibility(hasUpdate ? View.VISIBLE : View.GONE);
         secondary.setEnabled(!busy);
     }
 

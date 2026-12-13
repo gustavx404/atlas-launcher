@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 final class AtlasStyle {
     static final int WHITE = Color.rgb(244, 247, 250);
-    static final int MUTED = Color.rgb(169, 186, 201);
+    static final int MUTED = Color.rgb(199, 211, 228);
     static final int CYAN = Color.rgb(121, 215, 208);
     static final int LAVENDER = Color.rgb(178, 189, 246);
 
@@ -37,9 +37,17 @@ final class AtlasStyle {
     /** Lightweight frosted-glass surface; uses the existing shader backdrop and adds no bitmap blur. */
     static GradientDrawable glassPanel(View view, float radius) {
         GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0x96344962, 0xac101c2b});
+                new int[] {0x36c6dcff, 0x44142240});
         shape.setCornerRadius(dp(view, radius));
-        shape.setStroke(dp(view, 1), 0x50dce8f0);
+        shape.setStroke(dp(view, 1), 0x40ffffff);
+        return shape;
+    }
+
+    static GradientDrawable sheet(View owner) {
+        GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {0xf22b405c, 0xf21a203b});
+        shape.setCornerRadius(dp(owner, 28));
+        shape.setStroke(dp(owner, 1), 0x50ffffff);
         return shape;
     }
 
@@ -86,8 +94,8 @@ final class AtlasStyle {
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
         view.setBackground(new android.graphics.drawable.StateListDrawable());
-        GradientDrawable idle = glassPanel(view, 14);
-        GradientDrawable focused = panel(Color.argb(238, 220, 232, 240), Color.WHITE, 14, view);
+        GradientDrawable idle = glassPanel(view, 20);
+        GradientDrawable focused = panel(0xf5f6f9ff, Color.WHITE, 20, view);
         android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
         states.addState(new int[] {android.R.attr.state_focused}, focused);
         states.addState(new int[] {android.R.attr.state_pressed}, focused);
@@ -96,30 +104,14 @@ final class AtlasStyle {
         bindFocusFeedback(view);
     }
 
-    static void makeFocusableSubtle(View view) {
-        view.setFocusable(true);
-        view.setFocusableInTouchMode(true);
-        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
-        GradientDrawable focused = panel(0x333db6ae, 0x003db6ae, 13, view);
-        states.addState(new int[] {android.R.attr.state_focused}, focused);
-        states.addState(new int[] {android.R.attr.state_pressed}, focused);
-        states.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        view.setBackground(states);
-        view.setOnFocusChangeListener((focusedView, hasFocus) -> {
-            focusedView.setElevation(hasFocus ? dp(focusedView, 4) : 0);
-            focusedView.setScaleX(hasFocus ? 1.012f : 1f);
-            focusedView.setScaleY(hasFocus ? 1.012f : 1f);
-        });
-    }
-
     private static void bindFocusFeedback(View view) {
         view.setOnFocusChangeListener((focusedView, hasFocus) -> {
             if (focusedView instanceof android.view.ViewGroup) {
                 ((android.view.ViewGroup) focusedView).setAlpha(hasFocus ? 1f : .96f);
             }
             focusedView.animate().cancel();
-            focusedView.setScaleX(1f);
-            focusedView.setScaleY(1f);
+            float scale = hasFocus ? 1.025f : 1f;
+            focusedView.animate().scaleX(scale).scaleY(scale).setDuration(140).start();
             focusedView.setElevation(hasFocus ? dp(focusedView, 5) : 0);
             setTextColor(focusedView, hasFocus ? 0xff102131 : WHITE);
             if (focusedView instanceof android.widget.ImageView) {

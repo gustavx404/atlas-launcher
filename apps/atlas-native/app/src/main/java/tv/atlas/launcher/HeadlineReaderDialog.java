@@ -19,15 +19,17 @@ final class HeadlineReaderDialog {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(AtlasStyle.dp(panel, 30), AtlasStyle.dp(panel, 28),
                 AtlasStyle.dp(panel, 30), AtlasStyle.dp(panel, 24));
-        panel.setBackground(AtlasStyle.glassPanel(panel, 22));
+        panel.setBackground(AtlasStyle.sheet(panel));
 
         TextView category = AtlasStyle.text(panel,
-                headline.category.toUpperCase(java.util.Locale.ROOT), 13,
+                "Cyber".equals(headline.category) ? "Segurança digital" : "Cenário global", 13,
                 "Cyber".equals(headline.category) ? AtlasStyle.CYAN : AtlasStyle.LAVENDER, true);
         category.setLetterSpacing(.12f);
         panel.addView(category, new LinearLayout.LayoutParams(-1, -2));
 
         TextView title = AtlasStyle.text(panel, headline.title, 27, AtlasStyle.WHITE, true);
+        title.setMaxLines(3);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         title.setLineSpacing(AtlasStyle.dp(panel, 2), 1f);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, -2);
         titleParams.topMargin = AtlasStyle.dp(panel, 12);
@@ -87,14 +89,14 @@ final class HeadlineReaderDialog {
             window.setBackgroundDrawableResource(android.R.color.transparent);
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             WindowManager.LayoutParams params = window.getAttributes();
-            params.width = AtlasStyle.dp(panel, 780);
-            params.height = AtlasStyle.dp(panel, 470);
+            params.width = Math.round(context.getResources().getDisplayMetrics().widthPixels * .86f);
+            params.height = Math.round(context.getResources().getDisplayMetrics().heightPixels * .9f);
             params.gravity = Gravity.CENTER;
             params.dimAmount = .76f;
             window.setAttributes(params);
         }
         dialog.show();
-        if (window != null) window.setLayout(AtlasStyle.dp(panel, 780), AtlasStyle.dp(panel, 470));
+        if (window != null) window.setLayout(Math.round(context.getResources().getDisplayMetrics().widthPixels * .86f), Math.round(context.getResources().getDisplayMetrics().heightPixels * .9f));
         (firstAction == null ? close : firstAction).requestFocus();
     }
 

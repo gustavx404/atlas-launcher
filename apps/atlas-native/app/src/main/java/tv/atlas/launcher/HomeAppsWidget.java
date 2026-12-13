@@ -16,23 +16,29 @@ import java.util.function.Consumer;
 /** A compact two-column app board that shares the home screen with the news panel. */
 final class HomeAppsWidget extends LinearLayout {
     private View firstApp;
+    private final int tileHeight;
+    private final int artworkSize;
 
     HomeAppsWidget(Context context, List<AppCatalog.Entry> apps, List<String> pinOrder, boolean reorganizing,
                    Runnable openDrawer,
                    Consumer<AppCatalog.Entry> launchApp, Consumer<AppCatalog.Entry> appActions) {
         super(context);
+        int rows = (pinOrder.size() + 2) / 2;
+        int available = Math.round(getResources().getDisplayMetrics().heightPixels * .735f);
+        tileHeight = (available - AtlasStyle.dp(this, 60)) / rows - AtlasStyle.dp(this, 10);
+        artworkSize = Math.min(96, Math.round(tileHeight / getResources().getDisplayMetrics().density * .54f));
         setOrientation(VERTICAL);
         setClipChildren(false);
         setClipToPadding(false);
 
         TextView heading = AtlasStyle.text(this, reorganizing ? "Organizando apps" : "Meus apps",
-                18, AtlasStyle.WHITE, true);
+                25, AtlasStyle.WHITE, true);
         LayoutParams headingParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         headingParams.bottomMargin = AtlasStyle.dp(this, 3);
         addView(heading, headingParams);
         TextView organizeHint = AtlasStyle.text(this,
                 reorganizing ? "Setas movem · OK salva · Voltar cancela" : "Segure um app para organizar",
-                11, reorganizing ? AtlasStyle.CYAN : AtlasStyle.MUTED, false);
+                13, reorganizing ? AtlasStyle.CYAN : AtlasStyle.MUTED, false);
         LayoutParams hintParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         hintParams.bottomMargin = AtlasStyle.dp(this, 7);
         addView(organizeHint, hintParams);
@@ -47,7 +53,7 @@ final class HomeAppsWidget extends LinearLayout {
             for (AppCatalog.Entry app : apps) {
                 if (!app.packageName.equals(packageName)) continue;
                 addTile(grid, app.packageName, app.label,
-                        AtlasAppIcon.bitmap(context, app, AtlasStyle.dp(this, 58)),
+                        AtlasAppIcon.bitmap(context, app, AtlasStyle.dp(this, artworkSize)),
                         () -> launchApp.accept(app), () -> appActions.accept(app));
                 break;
             }
@@ -73,24 +79,24 @@ final class HomeAppsWidget extends LinearLayout {
         });
         if (firstApp == null) firstApp = tile;
 
-        int iconSize = AtlasStyle.dp(this, 58);
-        tile.addView(AtlasAppIcon.create(this, packageName, label, bitmap, 58),
+        int iconSize = AtlasStyle.dp(this, artworkSize);
+        tile.addView(AtlasAppIcon.create(this, packageName, label, bitmap, artworkSize),
                 new LayoutParams(iconSize, iconSize));
 
-        TextView name = AtlasStyle.text(this, label, 14, AtlasStyle.WHITE, true);
-        name.setMaxLines(2);
+        TextView name = AtlasStyle.text(this, label, 15, AtlasStyle.WHITE, true);
+        name.setMaxLines(1);
         name.setGravity(Gravity.CENTER);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        LayoutParams nameParams = new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f);
+        LayoutParams nameParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         nameParams.topMargin = AtlasStyle.dp(this, 5);
         tile.addView(name, nameParams);
 
         GridLayout.LayoutParams params = new GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
         params.width = 0;
-        params.height = AtlasStyle.dp(this, 104);
-        params.setMargins(AtlasStyle.dp(this, 4), AtlasStyle.dp(this, 4),
-                AtlasStyle.dp(this, 4), AtlasStyle.dp(this, 4));
+        params.height = tileHeight;
+        params.setMargins(AtlasStyle.dp(this, 5), AtlasStyle.dp(this, 5),
+                AtlasStyle.dp(this, 5), AtlasStyle.dp(this, 5));
         grid.addView(tile, params);
     }
 

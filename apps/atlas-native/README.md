@@ -13,7 +13,7 @@ O Atlas reúne apps fixados, informações de rede e manchetes em uma única tel
 ## Interface
 
 - Relógio, data, Wi-Fi/Ethernet e endereço IPv4 local.
-- Atalhos no topo para atualizações e notificações de novas versões do Atlas.
+- Notificações no topo com avisos de novas versões e verificação manual.
 - Apps fixados com reorganização pelo controle remoto.
 - Biblioteca com atividades instaladas e entradas passthrough, como AV e HDMI.
 - Painel Radar para segurança digital e cenário global, com fontes configuráveis.
@@ -32,7 +32,7 @@ O Atlas reúne apps fixados, informações de rede e manchetes em uma única tel
 
 ## Atualizações na TV
 
-O Atlas consulta a release estável mais recente no GitHub ao abrir e a cada hora enquanto a Home está ativa. Quando há uma versão nova, abra **Atualizações** e selecione **Baixar e instalar**. Na primeira instalação pelo Atlas, autorize essa origem nas configurações da TV. O instalador do Android pede a confirmação final.
+O Atlas consulta a release estável mais recente no GitHub ao abrir e a cada hora enquanto a Home está ativa. Quando há uma versão nova, abra **Notificações** e selecione **Baixar e instalar**. Na primeira instalação pelo Atlas, autorize essa origem nas configurações da TV. O instalador do Android pede a confirmação final.
 
 Para distribuir uma atualização, incremente o `versionCode` e publique uma tag estável, como `v0.2.1`. O workflow inclui o APK assinado e o arquivo `atlas-update.json` com o código da versão e o SHA-256 do APK.
 

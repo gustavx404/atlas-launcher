@@ -30,13 +30,13 @@ final class AppsDrawerWidget extends FrameLayout {
                      Runnable openAtlasSettings) {
         super(context);
         setFocusable(true);
-        setBackgroundColor(0xff081421);
+        addView(new AtlasBackdrop(context), new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setClipChildren(false);
-        int side = AtlasStyle.dp(this, 64);
-        content.setPadding(side, AtlasStyle.dp(this, 36), side, AtlasStyle.dp(this, 16));
+        int side = AtlasStyle.dp(this, 34);
+        content.setPadding(side, AtlasStyle.dp(this, 24), side, AtlasStyle.dp(this, 16));
         addView(content, new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         LinearLayout heading = new LinearLayout(context);
@@ -137,7 +137,7 @@ final class AppsDrawerWidget extends FrameLayout {
     }
 
     private void addSectionLabel(LinearLayout parent, String label) {
-        TextView heading = AtlasStyle.text(this, label, 11, AtlasStyle.MUTED, true);
+        TextView heading = AtlasStyle.text(this, label, 13, AtlasStyle.MUTED, true);
         heading.setLetterSpacing(.16f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         params.topMargin = AtlasStyle.dp(this, 6);
@@ -173,7 +173,7 @@ final class AppsDrawerWidget extends FrameLayout {
         GridLayout.LayoutParams params = new GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
         params.width = 0;
-        params.height = AtlasStyle.dp(this, 72);
+        params.height = AtlasStyle.dp(this, 78);
         params.setMargins(AtlasStyle.dp(this, 5), AtlasStyle.dp(this, 5), AtlasStyle.dp(this, 5), AtlasStyle.dp(this, 5));
         grid.addView(tile, params);
         return tile;

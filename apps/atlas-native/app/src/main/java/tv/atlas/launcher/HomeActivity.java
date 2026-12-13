@@ -58,7 +58,7 @@ public final class HomeActivity extends Activity {
         backdrop = new AtlasBackdrop(this);
         screen.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
 
-        int side = AtlasStyle.dp(screen, widthDp * .042f);
+        int side = AtlasStyle.dp(screen, widthDp * .036f);
         int top = AtlasStyle.dp(screen, heightDp * .05f);
 
         clock = new ClockWidget(this, heightDp);
@@ -100,10 +100,10 @@ public final class HomeActivity extends Activity {
         screen.addView(topActions, topActionsParams);
 
         headlines = new HeadlinesWidget(this, this::refreshHeadlines);
-        int newsWidth = AtlasStyle.dp(screen, widthDp * .59f);
-        FrameLayout.LayoutParams newsParams = new FrameLayout.LayoutParams(newsWidth, -2, Gravity.TOP | Gravity.RIGHT);
+        int newsWidth = AtlasStyle.dp(screen, widthDp * .51f);
+        FrameLayout.LayoutParams newsParams = new FrameLayout.LayoutParams(newsWidth, AtlasStyle.dp(screen, heightDp * .735f), Gravity.TOP | Gravity.RIGHT);
         newsParams.rightMargin = side;
-        newsParams.topMargin = AtlasStyle.dp(screen, heightDp * .18f);
+        newsParams.topMargin = AtlasStyle.dp(screen, heightDp * .215f);
         screen.addView(headlines, newsParams);
 
         apps = AppCatalog.installed(this);
@@ -144,11 +144,11 @@ public final class HomeActivity extends Activity {
         List<String> pinOrder = draftPinOrder == null ? AppPins.get(this, apps) : new ArrayList<>(draftPinOrder);
         homeApps = new HomeAppsWidget(this, apps, pinOrder, reorganizingApps,
                 this::openDrawer, this::launchApp, this::showHomeAppActions);
-        int width = AtlasStyle.dp(screen, widthDp * .31f);
+        int width = AtlasStyle.dp(screen, widthDp * (atlasPreferences.showNews() ? .395f : .928f));
         FrameLayout.LayoutParams appsParams = new FrameLayout.LayoutParams(width,
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT);
-        appsParams.leftMargin = AtlasStyle.dp(screen, widthDp * .042f);
-        appsParams.topMargin = AtlasStyle.dp(screen, heightDp * .22f);
+        appsParams.leftMargin = AtlasStyle.dp(screen, widthDp * .036f);
+        appsParams.topMargin = AtlasStyle.dp(screen, heightDp * .215f);
         int position = drawer == null ? screen.getChildCount() : screen.indexOfChild(drawer);
         screen.addView(homeApps, Math.max(0, position), appsParams);
     }
@@ -192,13 +192,13 @@ public final class HomeActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         int padding = AtlasStyle.dp(panel, 24);
         panel.setPadding(padding, padding, padding, padding);
-        panel.setBackground(AtlasStyle.panel(0xf0101f2d, 0x65dce8f0, 20, panel));
+        panel.setBackground(AtlasStyle.sheet(panel));
         TextView title = AtlasStyle.text(panel, "Configurações do Atlas", 24, AtlasStyle.WHITE, true);
         panel.addView(title, new LinearLayout.LayoutParams(-1, AtlasStyle.dp(panel, 48)));
         ScrollView scroll = new ScrollView(this);
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
-        panel.addView(scroll, new LinearLayout.LayoutParams(-1, AtlasStyle.dp(panel, 420)));
+        panel.addView(scroll, new LinearLayout.LayoutParams(-1, Math.round(getResources().getDisplayMetrics().heightPixels * .68f)));
         LinearLayout rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         rows.setClipChildren(false);
@@ -218,6 +218,7 @@ public final class HomeActivity extends Activity {
         });
         addSettingRow(rows, "Widget de notícias", () -> enabledLabel(atlasPreferences.showNews()), () -> {
             atlasPreferences.setVisible("show_news", !atlasPreferences.showNews());
+            refreshHomeApps();
             applyAtlasPreferences();
         });
         addSettingRow(rows, "Launcher padrão", () -> "Trocar", () -> {
@@ -240,14 +241,14 @@ public final class HomeActivity extends Activity {
             window.setBackgroundDrawableResource(android.R.color.transparent);
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             WindowManager.LayoutParams params = window.getAttributes();
-            params.width = AtlasStyle.dp(panel, 620);
+            params.width = Math.round(getResources().getDisplayMetrics().widthPixels * .72f);
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
             params.gravity = Gravity.CENTER;
             params.dimAmount = .68f;
             window.setAttributes(params);
         }
         dialog.show();
-        if (window != null) window.setLayout(AtlasStyle.dp(panel, 620), WindowManager.LayoutParams.WRAP_CONTENT);
+        if (window != null) window.setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * .72f), WindowManager.LayoutParams.WRAP_CONTENT);
         rows.getChildAt(1).requestFocus();
     }
 
@@ -297,7 +298,7 @@ public final class HomeActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         int padding = AtlasStyle.dp(panel, 24);
         panel.setPadding(padding, padding, padding, padding);
-        panel.setBackground(AtlasStyle.panel(0xf0101f2d, 0x65dce8f0, 20, panel));
+        panel.setBackground(AtlasStyle.sheet(panel));
         TextView title = AtlasStyle.text(panel, app.label, 24, AtlasStyle.WHITE, true);
         title.setMaxLines(1);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -325,14 +326,14 @@ public final class HomeActivity extends Activity {
             window.setBackgroundDrawableResource(android.R.color.transparent);
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             WindowManager.LayoutParams params = window.getAttributes();
-            params.width = AtlasStyle.dp(panel, 500);
+            params.width = Math.round(getResources().getDisplayMetrics().widthPixels * .55f);
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
             params.gravity = Gravity.CENTER;
             params.dimAmount = .68f;
             window.setAttributes(params);
         }
         dialog.show();
-        if (window != null) window.setLayout(AtlasStyle.dp(panel, 500), WindowManager.LayoutParams.WRAP_CONTENT);
+        if (window != null) window.setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * .55f), WindowManager.LayoutParams.WRAP_CONTENT);
         panel.getChildAt(1).requestFocus();
     }
 
@@ -342,7 +343,7 @@ public final class HomeActivity extends Activity {
         panel.setOrientation(LinearLayout.VERTICAL);
         int padding = AtlasStyle.dp(panel, 22);
         panel.setPadding(padding, padding, padding, padding);
-        panel.setBackground(AtlasStyle.panel(0xf0101f2d, 0x65dce8f0, 20, panel));
+        panel.setBackground(AtlasStyle.sheet(panel));
         TextView title = AtlasStyle.text(panel, "Organizar " + app.label, 22, AtlasStyle.WHITE, true);
         title.setMaxLines(1);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -360,14 +361,14 @@ public final class HomeActivity extends Activity {
             window.setBackgroundDrawableResource(android.R.color.transparent);
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             WindowManager.LayoutParams params = window.getAttributes();
-            params.width = AtlasStyle.dp(panel, 500);
+            params.width = Math.round(getResources().getDisplayMetrics().widthPixels * .55f);
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
             params.gravity = Gravity.CENTER;
             params.dimAmount = .68f;
             window.setAttributes(params);
         }
         dialog.show();
-        if (window != null) window.setLayout(AtlasStyle.dp(panel, 500), WindowManager.LayoutParams.WRAP_CONTENT);
+        if (window != null) window.setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * .55f), WindowManager.LayoutParams.WRAP_CONTENT);
         panel.getChildAt(1).requestFocus();
     }
 
