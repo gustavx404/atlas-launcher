@@ -5,7 +5,7 @@
 - Relógio e data locais.
 - “Radar” com até quatro notícias de segurança digital e cenário global.
 - Status de Wi-Fi/Ethernet e endereço IPv4 da rede local.
-- Acesso às configurações da TV na barra superior.
+- Menu Configurações na barra superior com ajustes do Atlas, apps opcionais e acesso às configurações da TV.
 - Grade lateral de atalhos e biblioteca de aplicativos.
 - Composição assimétrica própria, controles grandes e navegação por controle remoto.
 

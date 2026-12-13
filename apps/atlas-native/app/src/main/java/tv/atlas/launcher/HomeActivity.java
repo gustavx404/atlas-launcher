@@ -27,6 +27,8 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class HomeActivity extends Activity {
+    private OptionalApps optionalApps;
+    private String selectedPackage;
     private ClockWidget clock;
     private HeadlinesWidget headlines;
     private HomeAppsWidget homeApps;
@@ -45,6 +47,12 @@ public final class HomeActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        optionalApps = new OptionalApps(this, () -> {
+            closeDrawer();
+            apps = AppCatalog.installed(this);
+            refreshHomeApps();
+        });
+        if (savedInstanceState != null) selectedPackage = savedInstanceState.getString("selectedPackage");
         buildHome();
     }
 
@@ -88,8 +96,8 @@ public final class HomeActivity extends Activity {
         LinearLayout.LayoutParams settingsLabelParams = new LinearLayout.LayoutParams(-2, -2);
         settingsLabelParams.leftMargin = AtlasStyle.dp(settingsButton, 8);
         settingsButton.addView(settingsLabel, settingsLabelParams);
-        settingsButton.setContentDescription("Abrir configurações da TV");
-        settingsButton.setOnClickListener(view -> openSettings());
+        settingsButton.setContentDescription("Configurações");
+        settingsButton.setOnClickListener(view -> showAtlasSettings());
         LinearLayout.LayoutParams settingsButtonParams = new LinearLayout.LayoutParams(-2, -2);
         settingsButtonParams.leftMargin = AtlasStyle.dp(topActions, 12);
         topActions.addView(settingsButton, settingsButtonParams);
@@ -113,7 +121,7 @@ public final class HomeActivity extends Activity {
         setContentView(screen);
         applyAtlasPreferences();
         applyImmersiveMode();
-        homeApps.post(homeApps::focusFirst);
+
     }
 
     private void loadHeadlines(boolean force) {
@@ -132,7 +140,7 @@ public final class HomeActivity extends Activity {
     private void openDrawer() {
         if (drawer == null) {
             drawer = new AppsDrawerWidget(this, apps, tvInputs, this::closeDrawer, this::launchApp,
-                    this::showAppActions, this::launchInput, this::showAtlasSettings);
+                    this::showAppActions, this::launchInput);
             screen.addView(drawer, new FrameLayout.LayoutParams(-1, -1));
         }
         drawer.setVisibility(View.VISIBLE);
@@ -163,11 +171,12 @@ public final class HomeActivity extends Activity {
                 getResources().getDisplayMetrics().density;
         float heightDp = getResources().getDisplayMetrics().heightPixels /
                 getResources().getDisplayMetrics().density;
+        boolean restoreFocus = homeApps == null || homeApps.hasFocus() || !screen.hasFocus();
         if (homeApps != null) screen.removeView(homeApps);
         addHomeApps(widthDp, heightDp);
-        if (drawer == null) homeApps.post(() -> {
+        if (drawer == null && (restoreFocus || focusPackage != null)) {
             if (focusPackage == null || !homeApps.focusPackage(focusPackage)) homeApps.focusFirst();
-        });
+        }
     }
 
     private void openSettings() {
@@ -204,6 +213,12 @@ public final class HomeActivity extends Activity {
         rows.setClipChildren(false);
         scroll.addView(rows);
 
+        addSettingRow(rows, "Configurações da TV", () -> "Abrir", () -> {
+            dialog.dismiss();
+            openSettings();
+        });
+        addSettingRow(rows, "Apps opcionais", () -> "Gerenciar", optionalApps::show);
+        addSectionLabel(rows, "TELA INICIAL");
         addSettingRow(rows, "Papel de parede", () -> AtlasPreferences.WALLPAPERS[atlasPreferences.wallpaper()], () -> {
             atlasPreferences.setWallpaper(atlasPreferences.wallpaper() + 1);
             backdrop.setPalette(atlasPreferences.wallpaper());
@@ -249,7 +264,7 @@ public final class HomeActivity extends Activity {
         }
         dialog.show();
         if (window != null) window.setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * .72f), WindowManager.LayoutParams.WRAP_CONTENT);
-        rows.getChildAt(1).requestFocus();
+        rows.getChildAt(0).requestFocus();
     }
 
     private void addSettingRow(LinearLayout parent, String label,
@@ -428,7 +443,7 @@ public final class HomeActivity extends Activity {
 
     private void launchApp(AppCatalog.Entry app) {
         try {
-            closeDrawer();
+            selectedPackage = app.packageName;
             AppCatalog.launch(this, app);
         } catch (Exception ignored) {
             headlines.setUpdated("Não foi possível abrir " + app.label);
@@ -438,7 +453,6 @@ public final class HomeActivity extends Activity {
 
     private void launchInput(TvInputCatalog.Entry input) {
         try {
-            closeDrawer();
             TvInputCatalog.launch(this, input);
         } catch (Exception ignored) {
             headlines.setUpdated("Não foi possível abrir " + input.label);
@@ -487,12 +501,30 @@ public final class HomeActivity extends Activity {
         if (screen != null) {
             apps = AppCatalog.installed(this);
             tvInputs = TvInputCatalog.installed(this);
-            refreshHomeApps();
+            refreshHomeApps(selectedPackage);
+            selectedPackage = null;
         }
         if (headlines != null) loadHeadlines(false);
     }
 
+    @Override public void dump(String prefix, java.io.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {
+        if (args != null && java.util.Arrays.asList(args).contains("--atlas-optional")) {
+            String pending = optionalApps.pending();
+            if (pending != null) writer.println(prefix + "ATLAS_OPTIONAL " + pending);
+            return;
+        }
+        super.dump(prefix, fd, writer, args);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putString("selectedPackage", selectedPackage);
+        super.onSaveInstanceState(state);
+    }
+
     @Override protected void onPause() {
+        View focused = homeApps.findFocus();
+        if (focused != null && focused.getTag() instanceof String) selectedPackage = (String) focused.getTag();
+        optionalApps.cancel();
         updatesPanel.pause();
         if (clock != null) clock.setRunning(false);
         if (networkStatus != null) networkStatus.setRunning(false);

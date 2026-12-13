@@ -19,15 +19,13 @@ final class AppsDrawerWidget extends FrameLayout {
     private View firstApp;
     private View firstInput;
     private View closeButton;
-    private View atlasSettingsButton;
     private final List<View> appTiles = new ArrayList<>();
     private final List<View> inputTiles = new ArrayList<>();
 
     AppsDrawerWidget(Context context, List<AppCatalog.Entry> apps, List<TvInputCatalog.Entry> inputs,
                      Runnable close, java.util.function.Consumer<AppCatalog.Entry> launchApp,
                      java.util.function.Consumer<AppCatalog.Entry> appActions,
-                     java.util.function.Consumer<TvInputCatalog.Entry> launchInput,
-                     Runnable openAtlasSettings) {
+                     java.util.function.Consumer<TvInputCatalog.Entry> launchInput) {
         super(context);
         setFocusable(true);
         addView(new AtlasBackdrop(context), new FrameLayout.LayoutParams(-1, -1));
@@ -53,16 +51,6 @@ final class AppsDrawerWidget extends FrameLayout {
 
         LinearLayout headingActions = new LinearLayout(context);
         headingActions.setGravity(Gravity.CENTER_VERTICAL);
-        android.widget.ImageView atlasSettings = AtlasStyle.glyph(this, R.drawable.ic_atlas_settings);
-        atlasSettings.setPadding(AtlasStyle.dp(this, 14), AtlasStyle.dp(this, 14),
-                AtlasStyle.dp(this, 14), AtlasStyle.dp(this, 14));
-        AtlasStyle.makeFocusable(atlasSettings);
-        atlasSettings.setContentDescription("Configurações do Atlas");
-        atlasSettings.setOnClickListener(view -> openAtlasSettings.run());
-        atlasSettingsButton = atlasSettings;
-        atlasSettings.setOnKeyListener((view, keyCode, event) -> handleHeaderKey(view, keyCode, event));
-        int actionSize = AtlasStyle.dp(this, 54);
-        headingActions.addView(atlasSettings, new LinearLayout.LayoutParams(actionSize, actionSize));
         android.widget.ImageView closeButton = AtlasStyle.glyph(this, R.drawable.ic_atlas_close);
         closeButton.setPadding(AtlasStyle.dp(this, 14), AtlasStyle.dp(this, 14),
                 AtlasStyle.dp(this, 14), AtlasStyle.dp(this, 14));
@@ -70,7 +58,7 @@ final class AppsDrawerWidget extends FrameLayout {
         AtlasStyle.makeFocusable(closeButton);
         closeButton.setContentDescription("Fechar aplicativos");
         closeButton.setOnClickListener(view -> close.run());
-        closeButton.setOnKeyListener((view, keyCode, event) -> handleHeaderKey(view, keyCode, event));
+        closeButton.setOnKeyListener((view, keyCode, event) -> handleHeaderKey(keyCode, event));
         int closeSize = AtlasStyle.dp(this, 54);
         LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(closeSize, closeSize);
         closeParams.leftMargin = AtlasStyle.dp(this, 8);
@@ -251,21 +239,13 @@ final class AppsDrawerWidget extends FrameLayout {
         }
     }
 
-    private boolean handleHeaderKey(View focused, int keyCode, KeyEvent event) {
+    private boolean handleHeaderKey(int keyCode, KeyEvent event) {
         if (!isDirectionKey(keyCode)) return false;
         if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
         if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
             if (!inputTiles.isEmpty()) inputTiles.get(0).requestFocus();
             else if (firstApp != null) firstApp.requestFocus();
-            return true;
-        }
-        if (focused == closeButton && keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
-            atlasSettingsButton.requestFocus();
-            return true;
-        }
-        if (focused == atlasSettingsButton && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-            closeButton.requestFocus();
             return true;
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
