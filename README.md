@@ -13,9 +13,9 @@
 
 ## O projeto
 
-O Atlas é um launcher Android TV escrito em Java com componentes nativos do Android. Ele reúne apps, entradas de vídeo, rede, relógio e notícias em uma interface própria, com navegação pensada para controle remoto e aparelhos com recursos limitados.
+O Atlas é um launcher Android TV escrito em Java com componentes nativos do Android. Ele reúne apps, entradas de vídeo, rede e relógio em uma interface própria, com navegação pensada para controle remoto e aparelhos com recursos limitados.
 
-**In English:** Atlas TV is a lightweight Android TV launcher for Android 11+ devices. Built with Java and native Android views, it includes a D-pad app library, HDMI/AV inputs, network status, configurable widgets, and an in-app news reader. Designed for ARMv7 TVs and low-resource hardware.
+**In English:** Atlas TV is a lightweight Android TV launcher for Android 11+ devices. Built with Java and native Android views, it includes a D-pad app library, HDMI/AV inputs, network status, configurable widgets, and an app-focused home dashboard. Designed for ARMv7 TVs and low-resource hardware.
 
 <p align="center">
   <img src="apps/atlas-native/screenshots/home.png" alt="Tela inicial do Atlas TV em uma Android TV" width="100%" />
@@ -23,9 +23,9 @@ O Atlas é um launcher Android TV escrito em Java com componentes nativos do And
 
 ## O que oferece
 
-- **Tela inicial:** relógio, data, estado da rede, atalhos reorganizáveis e painel Radar.
+- **Tela inicial:** fileira de apps favoritos com destaque do app selecionado, relógio e estado da rede.
 - **Biblioteca:** apps instalados e entradas AV/HDMI, acessíveis pelo D-pad.
-- **Personalização:** papel de parede, widgets e fontes de notícias configuráveis.
+- **Personalização:** papel de parede, relógio e indicador de rede configuráveis.
 - **Interface Atlas:** ícones enquadrados em uma linguagem visual comum, vetores próprios e foco visível.
 - **Leveza:** views nativas, fundo desenhado por shader e cache de ícones limitado.
 
@@ -50,7 +50,7 @@ Relate problemas ou envie melhorias por [Issues e Pull Requests](https://github.
 
 ## Licença
 
-O código e a documentação do Atlas são distribuídos sob a [Apache License 2.0](LICENSE). Nomes, marcas, ícones de aplicativos e conteúdo de terceiros usados em capturas de tela ou feeds continuam pertencendo aos respectivos titulares.
+O código e a documentação do Atlas são distribuídos sob a [Apache License 2.0](LICENSE). Nomes, marcas e ícones dos aplicativos continuam pertencendo aos respectivos titulares.
 
 ## Compilar
 

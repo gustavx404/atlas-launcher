@@ -27,12 +27,27 @@ final class NetworkStatusWidget extends LinearLayout {
     private final TextView addressLabel;
     private final ConnectivityManager connectivity;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable poll = new Runnable() {
-        @Override public void run() {
-            refresh();
-            handler.postDelayed(this, 30_000L);
+    private String shownTransport;
+    private String shownDetail;
+    private boolean shownConnected;
+    private boolean shownEthernet;
+    private final Runnable refreshEvent = this::refresh;
+    private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
+        private void scheduleRefresh() {
+            handler.removeCallbacks(refreshEvent);
+            handler.postDelayed(refreshEvent, 100L);
+        }
+
+        @Override public void onAvailable(Network network) { scheduleRefresh(); }
+        @Override public void onLost(Network network) { scheduleRefresh(); }
+        @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
+            scheduleRefresh();
+        }
+        @Override public void onLinkPropertiesChanged(Network network, LinkProperties properties) {
+            scheduleRefresh();
         }
     };
+    private boolean observing;
 
     NetworkStatusWidget(Context context) {
         super(context);
@@ -88,14 +103,6 @@ final class NetworkStatusWidget extends LinearLayout {
         update(transport, detail, true, ethernet);
     }
 
-    private void update(String transport, String detail, boolean connected, boolean ethernet) {
-        transportLabel.setText(transport);
-        transportLabel.setTextColor(connected ? AtlasStyle.CYAN : 0xffff9b9b);
-        addressLabel.setText(detail);
-        glyph.setTransport(ethernet, connected ? AtlasStyle.CYAN : 0xffff9b9b);
-        setContentDescription(transport + ". " + detail + ". Abrir configurações de rede.");
-    }
-
     private String localIpv4(LinkProperties properties) {
         if (properties == null) return "";
         for (LinkAddress link : properties.getLinkAddresses()) {
@@ -107,8 +114,31 @@ final class NetworkStatusWidget extends LinearLayout {
     }
 
     void setRunning(boolean running) {
-        handler.removeCallbacks(poll);
-        if (running) handler.post(poll);
+        if (running == observing) return;
+        observing = running;
+        if (running) {
+            refresh();
+            if (connectivity != null) {
+                connectivity.registerDefaultNetworkCallback(networkCallback, handler);
+            }
+        } else {
+            handler.removeCallbacks(refreshEvent);
+            if (connectivity != null) connectivity.unregisterNetworkCallback(networkCallback);
+        }
+    }
+
+    private void update(String transport, String detail, boolean connected, boolean ethernet) {
+        if (transport.equals(shownTransport) && detail.equals(shownDetail) &&
+                connected == shownConnected && ethernet == shownEthernet) return;
+        shownTransport = transport;
+        shownDetail = detail;
+        shownConnected = connected;
+        shownEthernet = ethernet;
+        transportLabel.setText(transport);
+        transportLabel.setTextColor(connected ? AtlasStyle.CYAN : 0xffff9b9b);
+        addressLabel.setText(detail);
+        glyph.setTransport(ethernet, connected ? AtlasStyle.CYAN : 0xffff9b9b);
+        setContentDescription(transport + ". " + detail + ". Abrir configurações de rede.");
     }
 
     private static final class NetworkGlyph extends View {

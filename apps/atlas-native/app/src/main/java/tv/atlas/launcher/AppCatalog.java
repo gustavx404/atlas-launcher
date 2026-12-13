@@ -71,6 +71,11 @@ final class AppCatalog {
         }
     }
 
+    static Drawable banner(Context context, Entry app) {
+        try { return context.getPackageManager().getApplicationBanner(app.packageName); }
+        catch (PackageManager.NameNotFoundException missing) { return null; }
+    }
+
     static final class Entry {
         final String label, packageName, activityName;
         Entry(String label, String packageName, String activityName) {

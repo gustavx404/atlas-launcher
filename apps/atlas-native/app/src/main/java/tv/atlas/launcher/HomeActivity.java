@@ -19,19 +19,14 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class HomeActivity extends Activity {
     private OptionalApps optionalApps;
     private String selectedPackage;
     private ClockWidget clock;
-    private HeadlinesWidget headlines;
-    private HomeAppsWidget homeApps;
+    private HomeDashboardWidget dashboard;
     private AppsDrawerWidget drawer;
     private NetworkStatusWidget networkStatus;
     private AtlasBackdrop backdrop;
@@ -43,7 +38,6 @@ public final class HomeActivity extends Activity {
     private List<AppCatalog.Entry> apps;
     private List<TvInputCatalog.Entry> tvInputs;
     private FrameLayout screen;
-    private final AtomicBoolean refreshing = new AtomicBoolean(false);
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -69,9 +63,9 @@ public final class HomeActivity extends Activity {
         int side = AtlasStyle.dp(screen, widthDp * .036f);
         int top = AtlasStyle.dp(screen, heightDp * .05f);
 
-        clock = new ClockWidget(this, heightDp);
-        FrameLayout.LayoutParams clockParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
-        clockParams.leftMargin = side;
+        clock = new ClockWidget(this, heightDp, true);
+        FrameLayout.LayoutParams clockParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+        clockParams.rightMargin = side;
         clockParams.topMargin = top;
         screen.addView(clock, clockParams);
 
@@ -102,17 +96,10 @@ public final class HomeActivity extends Activity {
         settingsButtonParams.leftMargin = AtlasStyle.dp(topActions, 12);
         topActions.addView(settingsButton, settingsButtonParams);
 
-        FrameLayout.LayoutParams topActionsParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
-        topActionsParams.rightMargin = side;
+        FrameLayout.LayoutParams topActionsParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT);
+        topActionsParams.leftMargin = side;
         topActionsParams.topMargin = top;
         screen.addView(topActions, topActionsParams);
-
-        headlines = new HeadlinesWidget(this, this::refreshHeadlines);
-        int newsWidth = AtlasStyle.dp(screen, widthDp * .51f);
-        FrameLayout.LayoutParams newsParams = new FrameLayout.LayoutParams(newsWidth, AtlasStyle.dp(screen, heightDp * .735f), Gravity.TOP | Gravity.RIGHT);
-        newsParams.rightMargin = side;
-        newsParams.topMargin = AtlasStyle.dp(screen, heightDp * .215f);
-        screen.addView(headlines, newsParams);
 
         apps = AppCatalog.installed(this);
         tvInputs = TvInputCatalog.installed(this);
@@ -123,19 +110,6 @@ public final class HomeActivity extends Activity {
         applyImmersiveMode();
 
     }
-
-    private void loadHeadlines(boolean force) {
-        if (force && !refreshing.compareAndSet(false, true)) return;
-        headlines.setUpdated(force ? "Atualizando fontes…" : "Atualização ao abrir");
-        HeadlineStore.load(this, force, items -> {
-            headlines.setHeadlines(items);
-            String time = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-            headlines.setUpdated("Atualizado às " + time);
-            refreshing.set(false);
-        });
-    }
-
-    private void refreshHeadlines() { loadHeadlines(true); }
 
     private void openDrawer() {
         if (drawer == null) {
@@ -150,15 +124,15 @@ public final class HomeActivity extends Activity {
 
     private void addHomeApps(float widthDp, float heightDp) {
         List<String> pinOrder = draftPinOrder == null ? AppPins.get(this, apps) : new ArrayList<>(draftPinOrder);
-        homeApps = new HomeAppsWidget(this, apps, pinOrder, reorganizingApps,
+        dashboard = new HomeDashboardWidget(this, apps, pinOrder, reorganizingApps,
                 this::openDrawer, this::launchApp, this::showHomeAppActions);
-        int width = AtlasStyle.dp(screen, widthDp * (atlasPreferences.showNews() ? .395f : .928f));
-        FrameLayout.LayoutParams appsParams = new FrameLayout.LayoutParams(width,
-                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT);
-        appsParams.leftMargin = AtlasStyle.dp(screen, widthDp * .036f);
-        appsParams.topMargin = AtlasStyle.dp(screen, heightDp * .215f);
+        FrameLayout.LayoutParams dashboardParams = new FrameLayout.LayoutParams(-1, -1);
+        dashboardParams.leftMargin = AtlasStyle.dp(screen, widthDp * .036f);
+        dashboardParams.rightMargin = dashboardParams.leftMargin;
+        dashboardParams.topMargin = AtlasStyle.dp(screen, heightDp * .18f);
+        dashboardParams.bottomMargin = AtlasStyle.dp(screen, heightDp * .055f);
         int position = drawer == null ? screen.getChildCount() : screen.indexOfChild(drawer);
-        screen.addView(homeApps, Math.max(0, position), appsParams);
+        screen.addView(dashboard, Math.max(0, position), dashboardParams);
     }
 
     private void refreshHomeApps() {
@@ -171,11 +145,11 @@ public final class HomeActivity extends Activity {
                 getResources().getDisplayMetrics().density;
         float heightDp = getResources().getDisplayMetrics().heightPixels /
                 getResources().getDisplayMetrics().density;
-        boolean restoreFocus = homeApps == null || homeApps.hasFocus() || !screen.hasFocus();
-        if (homeApps != null) screen.removeView(homeApps);
+        boolean restoreFocus = dashboard == null || dashboard.hasFocus() || !screen.hasFocus();
+        if (dashboard != null) screen.removeView(dashboard);
         addHomeApps(widthDp, heightDp);
         if (drawer == null && (restoreFocus || focusPackage != null)) {
-            if (focusPackage == null || !homeApps.focusPackage(focusPackage)) homeApps.focusFirst();
+            if (focusPackage == null || !dashboard.focusPackage(focusPackage)) dashboard.focusFirst();
         }
     }
 
@@ -231,25 +205,10 @@ public final class HomeActivity extends Activity {
             atlasPreferences.setVisible("show_network", !atlasPreferences.showNetwork());
             applyAtlasPreferences();
         });
-        addSettingRow(rows, "Widget de notícias", () -> enabledLabel(atlasPreferences.showNews()), () -> {
-            atlasPreferences.setVisible("show_news", !atlasPreferences.showNews());
-            refreshHomeApps();
-            applyAtlasPreferences();
-        });
         addSettingRow(rows, "Launcher padrão", () -> "Trocar", () -> {
             dialog.dismiss();
             openLauncherSettings();
         });
-        addSectionLabel(rows, "FONTES DE NOTÍCIAS");
-        for (int i = 0; i < AtlasPreferences.SOURCE_IDS.length; i++) {
-            final String id = AtlasPreferences.SOURCE_IDS[i];
-            final String name = AtlasPreferences.SOURCE_NAMES[i];
-            addSettingRow(rows, name, () -> enabledLabel(atlasPreferences.sourceEnabled(id)), () -> {
-                atlasPreferences.setSourceEnabled(id, !atlasPreferences.sourceEnabled(id));
-                headlines.setSources(atlasPreferences);
-                loadHeadlines(true);
-            });
-        }
         dialog.setContentView(panel);
         Window window = dialog.getWindow();
         if (window != null) {
@@ -299,10 +258,6 @@ public final class HomeActivity extends Activity {
     private void applyAtlasPreferences() {
         if (clock != null) clock.setVisibility(atlasPreferences.showClock() ? View.VISIBLE : View.GONE);
         if (networkStatus != null) networkStatus.setVisibility(atlasPreferences.showNetwork() ? View.VISIBLE : View.GONE);
-        if (headlines != null) {
-            headlines.setVisibility(atlasPreferences.showNews() ? View.VISIBLE : View.GONE);
-            headlines.setSources(atlasPreferences);
-        }
         if (backdrop != null) backdrop.setPalette(atlasPreferences.wallpaper());
     }
 
@@ -438,7 +393,7 @@ public final class HomeActivity extends Activity {
             screen.removeView(drawer);
             drawer = null;
         }
-        if (homeApps != null) homeApps.focusFirst();
+        if (dashboard != null) dashboard.focusFirst();
     }
 
     private void launchApp(AppCatalog.Entry app) {
@@ -446,7 +401,7 @@ public final class HomeActivity extends Activity {
             selectedPackage = app.packageName;
             AppCatalog.launch(this, app);
         } catch (Exception ignored) {
-            headlines.setUpdated("Não foi possível abrir " + app.label);
+            Toast.makeText(this, "Não foi possível abrir " + app.label, Toast.LENGTH_SHORT).show();
             closeDrawer();
         }
     }
@@ -455,7 +410,7 @@ public final class HomeActivity extends Activity {
         try {
             TvInputCatalog.launch(this, input);
         } catch (Exception ignored) {
-            headlines.setUpdated("Não foi possível abrir " + input.label);
+            Toast.makeText(this, "Não foi possível abrir " + input.label, Toast.LENGTH_SHORT).show();
             closeDrawer();
         }
     }
@@ -504,7 +459,6 @@ public final class HomeActivity extends Activity {
             refreshHomeApps(selectedPackage);
             selectedPackage = null;
         }
-        if (headlines != null) loadHeadlines(false);
     }
 
     @Override public void dump(String prefix, java.io.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {
@@ -522,7 +476,7 @@ public final class HomeActivity extends Activity {
     }
 
     @Override protected void onPause() {
-        View focused = homeApps.findFocus();
+        View focused = dashboard == null ? null : dashboard.findFocus();
         if (focused != null && focused.getTag() instanceof String) selectedPackage = (String) focused.getTag();
         optionalApps.cancel();
         updatesPanel.pause();

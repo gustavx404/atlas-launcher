@@ -44,6 +44,14 @@ final class AtlasStyle {
         return shape;
     }
 
+    static GradientDrawable dockSurface(View owner) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(0x66818a99);
+        shape.setCornerRadius(dp(owner, 34));
+        shape.setStroke(dp(owner, 1), 0x55ffffff);
+        return shape;
+    }
+
     static Bitmap iconBitmap(Drawable drawable, int sizePx) {
         if (drawable == null) return null;
         android.graphics.Rect originalBounds = new android.graphics.Rect(drawable.getBounds());
@@ -95,6 +103,14 @@ final class AtlasStyle {
                 highlight(view, 0x943885a1, 0x99354b87));
         states.addState(new int[] {}, glassPanel(view, 20));
         view.setBackground(states);
+    }
+
+    static Drawable appFocusRing(View view) {
+        GradientDrawable ring = new GradientDrawable();
+        ring.setColor(0x2246a0c8);
+        ring.setCornerRadius(dp(view, 23));
+        ring.setStroke(dp(view, 2), 0xee91f3ea);
+        return ring;
     }
 
     private static GradientDrawable highlight(View view, int start, int end) {

@@ -66,10 +66,10 @@ final class AppPins {
         if (index < 0) return false;
         int target;
         switch (direction) {
-            case LEFT: target = index % 2 == 1 ? index - 1 : -1; break;
-            case RIGHT: target = index % 2 == 0 && index + 1 < pins.size() ? index + 1 : -1; break;
-            case UP: target = index >= 2 ? index - 2 : -1; break;
-            case DOWN: target = index + 2 < pins.size() ? index + 2 : -1; break;
+            case LEFT: target = index - 1; break;
+            case RIGHT: target = index + 1; break;
+            case UP:
+            case DOWN:
             default: target = -1;
         }
         if (target < 0 || target >= pins.size()) return false;

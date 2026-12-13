@@ -16,7 +16,7 @@ Preencha o que souber. Não inclua número de série, endereço IP público ou c
 ## Interface e uso
 
 - Interface em desenvolvimento: Atlas (`tv.atlas.launcher`), Java nativo
-- Tela inicial: relógio, notícias, estado da rede, configurações e apps fixados
+- Tela inicial: apps favoritos, relógio, estado da rede e configurações
 - Apps que quer manter:
 - Apps que gostaria de remover/ocultar:
 - Informações desejadas na tela inicial (ex.: clima, calendário, Home Assistant):

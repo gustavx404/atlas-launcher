@@ -3,7 +3,7 @@
 ## Tela inicial
 
 - Relógio e data locais.
-- “Radar” com até quatro notícias de segurança digital e cenário global.
+- Fileira de apps favoritos com área de destaque baseada nos banners fornecidos pelos próprios apps Android.
 - Status de Wi-Fi/Ethernet e endereço IPv4 da rede local.
 - Menu Configurações na barra superior com ajustes do Atlas, apps opcionais e acesso às configurações da TV.
 - Grade lateral de atalhos e biblioteca de aplicativos.
