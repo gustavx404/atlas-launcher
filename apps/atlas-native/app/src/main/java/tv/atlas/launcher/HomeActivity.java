@@ -33,6 +33,7 @@ public final class HomeActivity extends Activity {
     private AppsDrawerWidget drawer;
     private NetworkStatusWidget networkStatus;
     private AtlasBackdrop backdrop;
+    private UpdatesPanel updatesPanel;
     private AtlasPreferences atlasPreferences;
     private boolean reorganizingApps;
     private String movingPackage;
@@ -69,6 +70,7 @@ public final class HomeActivity extends Activity {
         LinearLayout topActions = new LinearLayout(this);
         topActions.setOrientation(LinearLayout.HORIZONTAL);
         topActions.setGravity(Gravity.CENTER_VERTICAL);
+        updatesPanel = new UpdatesPanel(this, topActions);
         networkStatus = new NetworkStatusWidget(this);
         AtlasStyle.makeFocusable(networkStatus);
         topActions.addView(networkStatus, new LinearLayout.LayoutParams(-2, -2));
@@ -478,6 +480,7 @@ public final class HomeActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        updatesPanel.resume();
         if (clock != null) clock.setRunning(true);
         if (networkStatus != null) networkStatus.setRunning(true);
         if (screen != null) {
@@ -489,6 +492,7 @@ public final class HomeActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        updatesPanel.pause();
         if (clock != null) clock.setRunning(false);
         if (networkStatus != null) networkStatus.setRunning(false);
         super.onPause();

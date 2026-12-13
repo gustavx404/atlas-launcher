@@ -42,8 +42,8 @@ final class AtlasBackdrop extends View {
             colors = new int[] {0xff130f22, 0xff282344, 0xff252c50};
             glowColors = new int[] {0x8b8e69c5, 0x454c4d85, 0x00253b56};
         } else {
-            colors = new int[] {0xff07111d, 0xff11243b, 0xff172641};
-            glowColors = new int[] {0x8b7477a8, 0x45424d75, 0x00253b56};
+            colors = new int[] {0xff07111d, 0xff122a3d, 0xff1d3151};
+            glowColors = new int[] {0x9b536f9f, 0x503b6386, 0x00253b56};
         }
         base = new LinearGradient(0, 0, width, height, colors, null, Shader.TileMode.CLAMP);
         glow = new RadialGradient(width * .95f, height * .82f, Math.max(width, height) * .62f,

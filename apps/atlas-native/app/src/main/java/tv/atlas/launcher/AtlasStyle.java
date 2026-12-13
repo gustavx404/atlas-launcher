@@ -37,9 +37,9 @@ final class AtlasStyle {
     /** Lightweight frosted-glass surface; uses the existing shader backdrop and adds no bitmap blur. */
     static GradientDrawable glassPanel(View view, float radius) {
         GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xd9263c52, 0xc9111f2e});
+                new int[] {0x96344962, 0xac101c2b});
         shape.setCornerRadius(dp(view, radius));
-        shape.setStroke(dp(view, 1), 0x45dce8f0);
+        shape.setStroke(dp(view, 1), 0x50dce8f0);
         return shape;
     }
 
@@ -86,7 +86,7 @@ final class AtlasStyle {
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
         view.setBackground(new android.graphics.drawable.StateListDrawable());
-        GradientDrawable idle = panel(Color.argb(196, 17, 34, 48), Color.argb(55, 220, 232, 240), 14, view);
+        GradientDrawable idle = glassPanel(view, 14);
         GradientDrawable focused = panel(Color.argb(238, 220, 232, 240), Color.WHITE, 14, view);
         android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
         states.addState(new int[] {android.R.attr.state_focused}, focused);
