@@ -109,10 +109,6 @@ final class AtlasStyle {
             if (focusedView instanceof android.view.ViewGroup) {
                 ((android.view.ViewGroup) focusedView).setAlpha(hasFocus ? 1f : .96f);
             }
-            focusedView.animate().cancel();
-            float scale = hasFocus ? 1.025f : 1f;
-            focusedView.animate().scaleX(scale).scaleY(scale).setDuration(140).start();
-            focusedView.setElevation(hasFocus ? dp(focusedView, 5) : 0);
             setTextColor(focusedView, hasFocus ? 0xff102131 : WHITE);
             if (focusedView instanceof android.widget.ImageView) {
                 ((android.widget.ImageView) focusedView).setColorFilter(hasFocus ? 0xff102131 : WHITE);
