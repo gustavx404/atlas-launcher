@@ -10,6 +10,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.TextView;
@@ -24,14 +25,6 @@ final class AtlasStyle {
 
     static int dp(View view, float value) {
         return Math.round(value * view.getResources().getDisplayMetrics().density);
-    }
-
-    static GradientDrawable panel(int fill, int stroke, float radius, View view) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(fill);
-        shape.setCornerRadius(dp(view, radius));
-        shape.setStroke(dp(view, 1), stroke);
-        return shape;
     }
 
     /** Lightweight frosted-glass surface; uses the existing shader backdrop and adds no bitmap blur. */
@@ -93,35 +86,23 @@ final class AtlasStyle {
     static void makeFocusable(View view) {
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
-        view.setBackground(new android.graphics.drawable.StateListDrawable());
-        GradientDrawable idle = glassPanel(view, 20);
-        GradientDrawable focused = panel(0xf5f6f9ff, Color.WHITE, 20, view);
-        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
-        states.addState(new int[] {android.R.attr.state_focused}, focused);
-        states.addState(new int[] {android.R.attr.state_pressed}, focused);
-        states.addState(new int[] {}, idle);
+        StateListDrawable states = new StateListDrawable();
+        states.setEnterFadeDuration(100);
+        states.setExitFadeDuration(80);
+        states.addState(new int[] {android.R.attr.state_pressed},
+                highlight(view, 0xcf176978, 0xd528416e));
+        states.addState(new int[] {android.R.attr.state_focused},
+                highlight(view, 0x943885a1, 0x99354b87));
+        states.addState(new int[] {}, glassPanel(view, 20));
         view.setBackground(states);
-        bindFocusFeedback(view);
     }
 
-    private static void bindFocusFeedback(View view) {
-        view.setOnFocusChangeListener((focusedView, hasFocus) -> {
-            if (focusedView instanceof android.view.ViewGroup) {
-                ((android.view.ViewGroup) focusedView).setAlpha(hasFocus ? 1f : .96f);
-            }
-            setTextColor(focusedView, hasFocus ? 0xff102131 : WHITE);
-            if (focusedView instanceof android.widget.ImageView) {
-                ((android.widget.ImageView) focusedView).setColorFilter(hasFocus ? 0xff102131 : WHITE);
-            }
-        });
-    }
-
-    private static void setTextColor(View view, int color) {
-        if (view instanceof TextView) ((TextView) view).setTextColor(color);
-        if (view instanceof android.view.ViewGroup) {
-            android.view.ViewGroup group = (android.view.ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) setTextColor(group.getChildAt(i), color);
-        }
+    private static GradientDrawable highlight(View view, int start, int end) {
+        GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {start, end});
+        shape.setCornerRadius(dp(view, 20));
+        shape.setStroke(dp(view, 2), 0xee91f3ea);
+        return shape;
     }
 
     static TextView centered(View owner, String value, float sizeSp, int color, boolean bold) {
